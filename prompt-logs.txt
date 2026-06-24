@@ -84,3 +84,23 @@ PHASE 2 — Database Migrations
     The db:migrate script in package.json should call: node scripts/migrate.js
 
 
+
+PHASE 3 — CFO Seed
+    PROMPT 3: Seed Exactly the CFO Root Account
+    Goal: Seed only the CFO account with exact credentials. Nothing else.
+
+    Create a seed script at scripts/seed.js.
+    The db:seed-data script in package.json must call: node scripts/seed.js
+
+    The seed must insert EXACTLY ONE user — the CFO root account:
+    name: 'CFO'
+    email: 'cfo@org.com'
+    password: 'CFO#ORG@April2026'  <- hash this with bcrypt, saltRounds=10
+    role: 'CFO'
+
+    Rules:
+    - Use an INSERT ... ON CONFLICT (email) DO NOTHING so re-running is safe
+    - Do NOT seed any other users
+    - Install bcrypt as a dependency
+    - After inserting, log 'CFO seeded successfully' and exit
+

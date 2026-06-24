@@ -9,9 +9,10 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "db:migrate": "node scripts/migrate.js",
-    "db:seed-data": "echo \"TODO: add seed script\""
+    "db:seed-data": "node scripts/seed.js"
   },
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.6",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
