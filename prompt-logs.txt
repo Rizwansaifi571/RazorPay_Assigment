@@ -311,4 +311,42 @@ PHASE 6 — Reimbursement Core
             }
         }
 
+PHASE 7 — Approval Workflow
+    PROMPT 11: PATCH /rest/reimbursements — Approval State Machine
+        Goal: RM, APE, CFO can approve or reject. State machine enforces order.
+        Implement PATCH /rest/reimbursements
+
+        Allowed callers: RM, APE, CFO
+        Apply auth middleware + requireRole('RM','APE','CFO')
+
+        Body: { reimbursementId, status }
+        status must be 'APPROVED' or 'REJECTED'
+            If neither: 400 { status:'error', message:'Invalid status value' }
+
+        Approval order enforcement:
+
+        RM:
+            - Can only act if NO approval row exists yet for this reimbursement
+            - Must be the RM of the EMP who owns the reimbursement
+            If not their subordinate: 403
+            - If already acted: 409 { status:'error', message:'Already reviewed' }
+
+        APE:
+            - Can only act if RM has APPROVED (approval row with approver_role='RM', decision='APPROVED')
+            - If RM hasn't approved yet: 422 { status:'error', message:'RM approval required first' }
+            - If APE already acted: 409
+
+        CFO:
+            - Can only act if APE has APPROVED (approval row with approver_role='APE', decision='APPROVED')
+            - If APE hasn't approved yet: 422 { status:'error', message:'APE approval required first' }
+            - If CFO already acted: 409
+
+        On any REJECTION: insert row with decision='REJECTED'. Workflow ends.
+        On any APPROVAL: insert row with decision='APPROVED'. Workflow continues.
+
+        Also: if a reimbursement is already REJECTED (any rejection row exists),
+        return 422 { status:'error', message:'Reimbursement already rejected' }
+
+        Success: 200 { status:'success', data:{ reimbursementId, decision, approverRole } }
+
 

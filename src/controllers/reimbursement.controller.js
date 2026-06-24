@@ -41,7 +41,27 @@ const getReimbursements = async (req, res) => {
   }
 };
 
+const approveReimbursement = async (req, res) => {
+  try {
+    const { reimbursementId, status } = req.body;
+    
+    if (!reimbursementId || !status) {
+      return sendError(res, 'Missing reimbursementId or status', 400);
+    }
+    
+    const result = await reimbursementService.processApproval(req.user, {
+      reimbursementId,
+      status
+    });
+
+    return sendSuccess(res, result, 200);
+  } catch (error) {
+    return sendError(res, error.message || 'Internal Server Error', error.statusCode || 500);
+  }
+};
+
 module.exports = {
   createReimbursement,
-  getReimbursements
+  getReimbursements,
+  approveReimbursement
 };

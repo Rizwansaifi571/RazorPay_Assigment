@@ -1,5 +1,25 @@
 const pool = require('../db/pool');
 
+const getReimbursementById = async (id) => {
+  const query = 'SELECT * FROM reimbursements WHERE id = $1';
+  const result = await pool.query(query, [id]);
+  return result.rows[0];
+};
+
+const getApprovals = async (reimbursementId) => {
+  const query = 'SELECT * FROM reimbursement_approvals WHERE reimbursement_id = $1';
+  const result = await pool.query(query, [reimbursementId]);
+  return result.rows;
+};
+
+const insertApproval = async (reimbursementId, approverId, approverRole, decision) => {
+  const query = `
+    INSERT INTO reimbursement_approvals (reimbursement_id, approver_id, approver_role, decision)
+    VALUES ($1, $2, $3, $4)
+  `;
+  await pool.query(query, [reimbursementId, approverId, approverRole, decision]);
+};
+
 const createReimbursement = async ({ employeeId, title, description, amount }) => {
   const query = `
     INSERT INTO reimbursements (employee_id, title, description, amount, status)
@@ -100,6 +120,9 @@ const getReimbursementsForCFO = async () => {
 };
 
 module.exports = {
+  getReimbursementById,
+  getApprovals,
+  insertApproval,
   createReimbursement,
   getReimbursementsForEMP,
   getReimbursementsForRM,

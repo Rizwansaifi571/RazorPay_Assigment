@@ -1,4 +1,5 @@
 const reimbursementRepository = require('../repositories/reimbursement.repository');
+const employeeRepository = require('../repositories/employee.repository');
 
 const createReimbursement = async (user, { title, description, amount }) => {
   if (!title || typeof title !== 'string' || title.trim() === '') {
@@ -46,7 +47,81 @@ const getReimbursements = async (user) => {
   }));
 };
 
+const processApproval = async (user, { reimbursementId, status }) => {
+  if (!['APPROVED', 'REJECTED'].includes(status)) {
+    const error = new Error('Invalid status value');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const reimbursement = await reimbursementRepository.getReimbursementById(reimbursementId);
+  if (!reimbursement) {
+    const error = new Error('Reimbursement not found');
+    error.statusCode = 404;
+    throw error;
+  }
+
+  const approvals = await reimbursementRepository.getApprovals(reimbursementId);
+
+  if (approvals.some(a => a.decision === 'REJECTED')) {
+    const error = new Error('Reimbursement already rejected');
+    error.statusCode = 422;
+    throw error;
+  }
+
+  const roleApprovals = {};
+  approvals.forEach(a => {
+    roleApprovals[a.approver_role] = a;
+  });
+
+  if (user.role === 'RM') {
+    if (approvals.length > 0) {
+      const error = new Error('Already reviewed');
+      error.statusCode = 409;
+      throw error;
+    }
+    
+    const assignment = await employeeRepository.getAssignment(reimbursement.employee_id, user.userId);
+    if (!assignment) {
+      const error = new Error('Forbidden');
+      error.statusCode = 403;
+      throw error;
+    }
+  } else if (user.role === 'APE') {
+    if (roleApprovals['APE']) {
+      const error = new Error('Already reviewed');
+      error.statusCode = 409;
+      throw error;
+    }
+    if (!roleApprovals['RM'] || roleApprovals['RM'].decision !== 'APPROVED') {
+      const error = new Error('RM approval required first');
+      error.statusCode = 422;
+      throw error;
+    }
+  } else if (user.role === 'CFO') {
+    if (roleApprovals['CFO']) {
+      const error = new Error('Already reviewed');
+      error.statusCode = 409;
+      throw error;
+    }
+    if (!roleApprovals['APE'] || roleApprovals['APE'].decision !== 'APPROVED') {
+      const error = new Error('APE approval required first');
+      error.statusCode = 422;
+      throw error;
+    }
+  }
+
+  await reimbursementRepository.insertApproval(reimbursementId, user.userId, user.role, status);
+
+  return {
+    reimbursementId,
+    decision: status,
+    approverRole: user.role
+  };
+};
+
 module.exports = {
   createReimbursement,
-  getReimbursements
+  getReimbursements,
+  processApproval
 };
