@@ -350,3 +350,35 @@ PHASE 7 — Approval Workflow
         Success: 200 { status:'success', data:{ reimbursementId, decision, approverRole } }
 
 
+PHASE 8 — Subordinate Reimbursement View
+    PROMPT 12: GET /rest/reimbursements/:userId — Subordinate Check
+        Goal: List all reimbursements for a specific EMP, but only if they are the caller's subordinate.
+        Implement GET /rest/reimbursements/:userId
+
+        Allowed callers: all authenticated roles (auth middleware only)
+
+        Rules:
+            - The :userId in the path must belong to a user with role='EMP'
+            If not EMP: 400 { status:'error', message:'Target user is not an EMP' }
+
+            - The requesting user must be a superior of that EMP:
+            RM: the EMP must be assigned to them in employee_manager
+            APE: the EMP must have role='EMP' (APE sees all EMPs as subordinates)
+            CFO: always allowed
+            EMP: cannot access another EMP's data — 403
+
+            - If requesting user is not a superior: 403 { status:'error', message:'Access denied' }
+
+        Return ALL reimbursements for that EMP (all statuses, derived status for display):
+        {
+            "status": "success",
+            "data": {
+            "reimbursements": [
+                { "title": "...", "description": "...", "amount": 999, "status": "..." }
+            ]
+            }
+        }
+
+        Add this route to the existing reimbursement router.
+        IMPORTANT: Define this route BEFORE any generic /:id pattern to avoid conflicts.
+

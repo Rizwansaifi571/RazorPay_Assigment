@@ -60,8 +60,21 @@ const approveReimbursement = async (req, res) => {
   }
 };
 
+const getSubordinateReimbursements = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    
+    const reimbursements = await reimbursementService.getSubordinateReimbursements(req.user, userId);
+
+    return sendSuccess(res, { reimbursements }, 200);
+  } catch (error) {
+    return sendError(res, error.message || 'Internal Server Error', error.statusCode || 500);
+  }
+};
+
 module.exports = {
   createReimbursement,
   getReimbursements,
-  approveReimbursement
+  approveReimbursement,
+  getSubordinateReimbursements
 };

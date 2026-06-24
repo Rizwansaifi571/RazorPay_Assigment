@@ -1,5 +1,6 @@
 const reimbursementRepository = require('../repositories/reimbursement.repository');
 const employeeRepository = require('../repositories/employee.repository');
+const userRepository = require('../repositories/user.repository');
 
 const createReimbursement = async (user, { title, description, amount }) => {
   if (!title || typeof title !== 'string' || title.trim() === '') {
@@ -120,8 +121,49 @@ const processApproval = async (user, { reimbursementId, status }) => {
   };
 };
 
+const getSubordinateReimbursements = async (user, targetUserId) => {
+  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  if (!targetUserId || !uuidRegex.test(targetUserId)) {
+    const error = new Error('Target user is not an EMP');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const targetUser = await userRepository.findById(targetUserId);
+  if (!targetUser || targetUser.role !== 'EMP') {
+    const error = new Error('Target user is not an EMP');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (user.role === 'EMP') {
+    const error = new Error('Access denied');
+    error.statusCode = 403;
+    throw error;
+  }
+
+  if (user.role === 'RM') {
+    const assignment = await employeeRepository.getAssignment(targetUserId, user.userId);
+    if (!assignment) {
+      const error = new Error('Access denied');
+      error.statusCode = 403;
+      throw error;
+    }
+  }
+
+  const reimbursements = await reimbursementRepository.getReimbursementsForEMP(targetUserId);
+
+  return reimbursements.map(r => ({
+    title: r.title,
+    description: r.description,
+    amount: Number(r.amount),
+    status: r.status
+  }));
+};
+
 module.exports = {
   createReimbursement,
   getReimbursements,
-  processApproval
+  processApproval,
+  getSubordinateReimbursements
 };
