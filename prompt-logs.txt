@@ -104,3 +104,26 @@ PHASE 3 — CFO Seed
     - Install bcrypt as a dependency
     - After inserting, log 'CFO seeded successfully' and exit
 
+
+PHASE 4 — Authentication
+    PROMPT 4: Auth Middleware + JWT Cookie Issuance
+    Goal: Build the JWT auth middleware that reads cookies and attaches req.user.
+
+    Create the authentication middleware at src/middleware/auth.js.
+
+    Requirements:
+    - On login, set an httpOnly cookie named 'auth_token' containing a signed JWT
+    - JWT payload must contain: { userId, email, role }
+    - JWT_SECRET comes from env, expiry 24h
+    - The middleware reads the 'auth_token' cookie, verifies it, and attaches
+    the decoded payload as req.user
+    - If cookie is missing or invalid, return:
+    { status: 'error', message: 'Unauthorized' } with HTTP 401
+
+    Also create src/middleware/rbac.js:
+    - Export a function: requireRole(...roles)
+    It returns a middleware that checks req.user.role is in the allowed list
+    If not, return: { status: 'error', message: 'Forbidden' } with HTTP 403
+
+    Install: jsonwebtoken, cookie-parser (already in app if added earlier)
+
