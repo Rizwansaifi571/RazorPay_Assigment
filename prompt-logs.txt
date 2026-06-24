@@ -423,3 +423,37 @@ PHASE 9 — Edge Cases & Hardening
             500 { status:'error', message:'Internal server error' }
             Do NOT leak stack traces in production.
 
+
+PHASE 10 — Final Cleanup & Submission Prep
+    PROMPT 14: Code Cleanup, README, and prompt-logs.txt
+        Goal: Polish the codebase, write the README, finalize prompt-logs.txt.
+
+        Do a final cleanup pass across the entire codebase:
+
+        1. Remove any console.log debug statements (keep console.error for real errors)
+        2. Ensure all route files are consistently structured:
+        - router.method(path, authMiddleware, rbacGuard, controller)
+        3. Verify all success responses use sendSuccess() and all errors use sendError()
+        4. Check all imports — remove unused ones
+        5. Verify src/config/env.js throws a clear error if DATABASE_URL or JWT_SECRET is missing
+
+        Create README.md in the project root with these sections:
+        ## Setup
+            - Prerequisites: Node >= 20.10.2, PostgreSQL
+            - npm install
+            - copy .env.example to .env and fill values
+            - npm run db:migrate
+            - npm run db:seed-data
+            - npm run dev
+        ## Architecture
+            - Brief description of controllers/services/repositories/middleware
+        ## API Endpoints
+            - List every endpoint, method, who can call it
+        ## Design Decisions
+            - Why normalized schema
+            - Why approval trail in separate table
+            - Why derived status (not stored status field)
+
+        Do NOT modify prompt-logs.txt — that file is maintained manually.
+
+

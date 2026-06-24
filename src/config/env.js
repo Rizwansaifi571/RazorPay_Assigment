@@ -4,8 +4,7 @@ const requiredEnvVars = ['DATABASE_URL', 'JWT_SECRET'];
 
 requiredEnvVars.forEach((envVar) => {
   if (!process.env[envVar]) {
-    console.error(`Error: Missing required environment variable ${envVar}`);
-    process.exit(1);
+    throw new Error(`Missing required environment variable: ${envVar}`);
   }
 });
 
