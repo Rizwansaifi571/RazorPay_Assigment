@@ -23,6 +23,25 @@ const createReimbursement = async (req, res) => {
   }
 };
 
+const getReimbursements = async (req, res) => {
+  try {
+    const reimbursements = await reimbursementService.getReimbursements(req.user);
+    
+    // Format exactly as the prompt requested
+    const exactShape = reimbursements.map(r => ({
+      title: r.title,
+      description: r.description,
+      amount: r.amount,
+      status: r.status
+    }));
+
+    return sendSuccess(res, { reimbursements: exactShape }, 200);
+  } catch (error) {
+    return sendError(res, error.message || 'Internal Server Error', error.statusCode || 500);
+  }
+};
+
 module.exports = {
-  createReimbursement
+  createReimbursement,
+  getReimbursements
 };

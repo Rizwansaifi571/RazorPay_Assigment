@@ -24,6 +24,29 @@ const createReimbursement = async (user, { title, description, amount }) => {
   return reimbursement;
 };
 
+const getReimbursements = async (user) => {
+  let reimbursements = [];
+
+  if (user.role === 'EMP') {
+    reimbursements = await reimbursementRepository.getReimbursementsForEMP(user.userId);
+  } else if (user.role === 'RM') {
+    reimbursements = await reimbursementRepository.getReimbursementsForRM(user.userId);
+  } else if (user.role === 'APE') {
+    reimbursements = await reimbursementRepository.getReimbursementsForAPE();
+  } else if (user.role === 'CFO') {
+    reimbursements = await reimbursementRepository.getReimbursementsForCFO();
+  }
+
+  return reimbursements.map(r => ({
+    reimbursementId: r.reimbursementId,
+    title: r.title,
+    description: r.description,
+    amount: Number(r.amount),
+    status: r.status
+  }));
+};
+
 module.exports = {
-  createReimbursement
+  createReimbursement,
+  getReimbursements
 };

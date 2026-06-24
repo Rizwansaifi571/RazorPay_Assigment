@@ -274,3 +274,41 @@ PHASE 6 — Reimbursement Core
 
 
 
+    PROMPT 10: GET /rest/reimbursements — Role-based List
+        Goal: Each role sees a different filtered view of reimbursements.
+        Implement GET /rest/reimbursements
+
+        Allowed callers: all authenticated roles
+        Apply auth middleware only (all roles allowed)
+
+        Visibility rules by role:
+
+        EMP: return all reimbursements where employee_id = req.user.userId
+            Show the derived status (see status logic below)
+
+        RM: return reimbursements from their EMPs that are still PENDING at the RM level
+            i.e. employee_id in (their subordinates) AND no RM-level approval row yet
+
+        APE: return reimbursements that have been APPROVED by RM
+            i.e. there exists an approval row with approver_role='RM' and decision='APPROVED'
+            AND no APE-level approval row yet
+
+        CFO: return reimbursements that have been APPROVED by an APE
+            i.e. there exists an approval row with approver_role='APE' and decision='APPROVED'
+
+        Status shown to EMP (derived, not DB status field):
+            APPROVED: has RM approval AND at least one APE approval, both with decision='APPROVED'
+            REJECTED: any approval row has decision='REJECTED'
+            PENDING: all other cases
+
+        Success response shape (EXACT):
+        {
+            "status": "success",
+            "data": {
+            "reimbursements": [
+                { "title": "...", "description": "...", "amount": 999, "status": "..." }
+            ]
+            }
+        }
+
+

@@ -10,6 +10,99 @@ const createReimbursement = async ({ employeeId, title, description, amount }) =
   return result.rows[0];
 };
 
+const getReimbursementsForEMP = async (employeeId) => {
+  const query = `
+    SELECT 
+      r.id as "reimbursementId", 
+      r.title, 
+      r.description, 
+      r.amount,
+      CASE 
+        WHEN EXISTS (
+          SELECT 1 FROM reimbursement_approvals a 
+          WHERE a.reimbursement_id = r.id AND a.decision = 'REJECTED'
+        ) THEN 'REJECTED'
+        WHEN EXISTS (
+          SELECT 1 FROM reimbursement_approvals a 
+          WHERE a.reimbursement_id = r.id AND a.approver_role = 'RM' AND a.decision = 'APPROVED'
+        ) AND EXISTS (
+          SELECT 1 FROM reimbursement_approvals a 
+          WHERE a.reimbursement_id = r.id AND a.approver_role = 'APE' AND a.decision = 'APPROVED'
+        ) THEN 'APPROVED'
+        ELSE 'PENDING'
+      END as status
+    FROM reimbursements r
+    WHERE r.employee_id = $1
+  `;
+  const result = await pool.query(query, [employeeId]);
+  return result.rows;
+};
+
+const getReimbursementsForRM = async (rmUserId) => {
+  const query = `
+    SELECT r.id as "reimbursementId", r.title, r.description, r.amount, r.status
+    FROM reimbursements r
+    JOIN employee_manager em ON r.employee_id = em.employee_id
+    WHERE em.manager_id = $1
+    AND NOT EXISTS (
+      SELECT 1 FROM reimbursement_approvals a 
+      WHERE a.reimbursement_id = r.id AND a.approver_role = 'RM'
+    )
+    AND NOT EXISTS (
+      SELECT 1 FROM reimbursement_approvals a 
+      WHERE a.reimbursement_id = r.id AND a.approver_role = 'APE'
+    )
+    AND NOT EXISTS (
+      SELECT 1 FROM reimbursement_approvals a 
+      WHERE a.reimbursement_id = r.id AND a.decision = 'REJECTED'
+    )
+  `;
+  const result = await pool.query(query, [rmUserId]);
+  return result.rows;
+};
+
+const getReimbursementsForAPE = async () => {
+  const query = `
+    SELECT r.id as "reimbursementId", r.title, r.description, r.amount, r.status
+    FROM reimbursements r
+    WHERE EXISTS (
+      SELECT 1 FROM reimbursement_approvals a 
+      WHERE a.reimbursement_id = r.id AND a.approver_role = 'RM' AND a.decision = 'APPROVED'
+    )
+    AND NOT EXISTS (
+      SELECT 1 FROM reimbursement_approvals a 
+      WHERE a.reimbursement_id = r.id AND a.approver_role = 'APE'
+    )
+    AND NOT EXISTS (
+      SELECT 1 FROM reimbursement_approvals a 
+      WHERE a.reimbursement_id = r.id AND a.decision = 'REJECTED'
+    )
+  `;
+  const result = await pool.query(query);
+  return result.rows;
+};
+
+const getReimbursementsForCFO = async () => {
+  const query = `
+    SELECT r.id as "reimbursementId", r.title, r.description, r.amount, r.status
+    FROM reimbursements r
+    WHERE EXISTS (
+      SELECT 1 FROM reimbursement_approvals a 
+      WHERE a.reimbursement_id = r.id AND a.approver_role = 'APE' AND a.decision = 'APPROVED'
+    )
+    AND NOT EXISTS (
+      SELECT 1 FROM reimbursement_approvals a 
+      WHERE a.reimbursement_id = r.id AND a.decision = 'REJECTED'
+    )
+  `;
+  const result = await pool.query(query);
+  return result.rows;
+};
+
 module.exports = {
-  createReimbursement
+  createReimbursement,
+  getReimbursementsForEMP,
+  getReimbursementsForRM,
+  getReimbursementsForAPE,
+  getReimbursementsForCFO
 };
