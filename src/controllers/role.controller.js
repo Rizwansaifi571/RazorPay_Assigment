@@ -9,7 +9,7 @@ const assignRole = async (req, res) => {
     }
 
     const updatedUser = await roleService.assignRole(userId, role);
-    return sendSuccess(res, updatedUser, 200);
+    return sendSuccess(res, { userId: updatedUser.id, role: updatedUser.role }, 200);
   } catch (error) {
     return sendError(res, error.message || 'Internal Server Error', error.statusCode || 500);
   }

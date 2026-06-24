@@ -162,3 +162,29 @@ PROMPT 5: Onboarding Routes: Register, Login, Logout
     src/routes/onboarding.routes.js
 
     Wire routes into app.js under /rest prefix.
+
+
+PHASE 5 — Role Assignment & Employee Management
+    PROMPT 6: Role Assignment Endpoint (CFO only)
+    Goal: POST /rest/roles/assign — only CFO can change anyone's role.
+
+    Implement POST /rest/roles/assign
+
+    Allowed caller: CFO only (use requireRole('CFO') guard)
+    Apply auth middleware first, then RBAC guard.
+
+    Body: { userId, role }
+    Rules:
+        - role must be one of: EMP, RM, APE, CFO
+        If not: 400 { status:'error', message:'Invalid role' }
+        - userId must exist in users table
+        If not: 404 { status:'error', message:'User not found' }
+        - Update users.role for that userId
+        - On success: 200 { status:'success', data:{ userId, role } }
+
+    Folder structure:
+    src/controllers/role.controller.js
+    src/services/role.service.js
+    src/routes/role.routes.js
+
+    Wire into app.js under /rest prefix.
