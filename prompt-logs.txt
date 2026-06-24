@@ -1,0 +1,35 @@
+PHASE 1 — Project Skeleton & Config
+    PROMPT 1: Project Skeleton & Environment Setup
+    Goal: Create the base Express.js project with correct folder structure, env handling, and response helpers.
+
+    1. I'm building a reimbursements backend for a Razorpay assignment in plain JavaScript
+        using Express.js. No TypeScript. Node >= 20.10.2. Port must be 7002.
+
+        Set up the project skeleton with this exact folder structure:
+
+        src/
+            config/         <- env config
+            middleware/     <- auth, RBAC guard
+            controllers/    <- thin route handlers
+            services/       <- business logic
+            repositories/   <- DB access layer
+            routes/         <- Express routers
+            utils/          <- shared helpers
+        migrations/       <- SQL migration files
+        seeds/            <- seed scripts
+        package.json
+        .env.example
+        prompt-logs.txt   <- create as empty file
+
+        Requirements:
+        - package.json must expose scripts: dev, db:migrate, db:seed-data
+        - dev script must start server on port 7002
+        - Create src/utils/response.js with two helpers:
+            sendSuccess(res, data, statusCode=200)
+            sendError(res, message, statusCode)
+        Both return JSON shaped as { status: 'success'|'error', data|message }
+        - Create src/config/env.js to load and validate required env vars
+        - Create a .env.example with: DATABASE_URL, JWT_SECRET, PORT=7002
+        - src/app.js wires up express with cookie-parser and json body parser
+        - src/server.js starts the server
+        - Do NOT add any routes yet. Just the skeleton.

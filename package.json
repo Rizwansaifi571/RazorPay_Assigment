@@ -1,0 +1,19 @@
+{
+  "name": "razorpay-assignment",
+  "version": "1.0.0",
+  "description": "Reimbursements backend",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20.10.2"
+  },
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "db:migrate": "echo \"TODO: add migration script\"",
+    "db:seed-data": "echo \"TODO: add seed script\""
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
