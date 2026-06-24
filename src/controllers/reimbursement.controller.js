@@ -46,7 +46,7 @@ const approveReimbursement = async (req, res) => {
     const { reimbursementId, status } = req.body;
     
     if (!reimbursementId || !status) {
-      return sendError(res, 'Missing reimbursementId or status', 400);
+      return sendError(res, 'reimbursementId and status are required', 400);
     }
     
     const result = await reimbursementService.processApproval(req.user, {

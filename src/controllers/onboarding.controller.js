@@ -6,7 +6,7 @@ const register = async (req, res) => {
   try {
     const { name, email, password } = req.body;
     if (!name || !email || !password) {
-      return sendError(res, 'Missing required fields', 400);
+      return sendError(res, 'Name, email and password are required', 400);
     }
 
     const user = await authService.register({ name, email, password });
@@ -26,7 +26,7 @@ const login = async (req, res) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) {
-      return sendError(res, 'Missing required fields', 400);
+      return sendError(res, 'Email and password are required', 400);
     }
 
     const user = await authService.login({ email, password });

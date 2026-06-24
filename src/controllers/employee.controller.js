@@ -16,6 +16,9 @@ const assignRM = async (req, res) => {
     if (!empUserId || !rmUserId) {
       return sendError(res, 'Missing empUserId or rmUserId', 400);
     }
+    if (String(empUserId) === String(rmUserId)) {
+      return sendError(res, 'EMP and RM cannot be the same user', 400);
+    }
     
     await employeeService.assignRM(empUserId, rmUserId);
     return sendSuccess(res, { empUserId, rmUserId }, 201);

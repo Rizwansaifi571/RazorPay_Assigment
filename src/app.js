@@ -16,4 +16,11 @@ app.use('/rest/roles', roleRoutes);
 app.use('/rest/employees', employeeRoutes);
 app.use('/rest/reimbursements', reimbursementRoutes);
 
+app.use((err, req, res, next) => {
+  return res.status(500).json({
+    status: 'error',
+    message: 'Internal server error'
+  });
+});
+
 module.exports = app;

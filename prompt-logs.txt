@@ -382,3 +382,44 @@ PHASE 8 — Subordinate Reimbursement View
         Add this route to the existing reimbursement router.
         IMPORTANT: Define this route BEFORE any generic /:id pattern to avoid conflicts.
 
+
+
+PHASE 9 — Edge Cases & Hardening
+    PROMPT 13: Edge Case Hardening & Input Validation
+        Goal: Cover all the edge cases Razorpay's tester will probe.
+        
+        Review all existing routes and add missing edge case handling.
+        Go through each item below and verify or add the handling:
+
+        1. Register with missing fields (name, email, or password missing)
+        -> 400 { status:'error', message:'Name, email and password are required' }
+
+        2. Login with missing fields
+        -> 400 { status:'error', message:'Email and password are required' }
+
+        3. PATCH /rest/reimbursements with missing reimbursementId or status
+        -> 400 { status:'error', message:'reimbursementId and status are required' }
+
+        4. PATCH /rest/reimbursements where reimbursementId does not exist
+        -> 404 { status:'error', message:'Reimbursement not found' }
+
+        5. POST /rest/employees/assign where empUserId == rmUserId
+        -> 400 { status:'error', message:'EMP and RM cannot be the same user' }
+
+        6. GET /rest/reimbursements/:userId where userId does not exist
+        -> 404 { status:'error', message:'User not found' }
+
+        7. Any protected route called without a cookie
+        -> 401 Unauthorized (already handled by auth middleware — verify it works)
+
+        8. Any protected route called with an expired/invalid JWT
+        -> 401 Unauthorized
+
+        9. POST /rest/reimbursements with amount = 0 or negative
+        -> 400 { status:'error', message:'Amount must be positive' }
+
+        10. Global error handler in app.js:
+            If any unhandled error is thrown, catch it and return:
+            500 { status:'error', message:'Internal server error' }
+            Do NOT leak stack traces in production.
+
