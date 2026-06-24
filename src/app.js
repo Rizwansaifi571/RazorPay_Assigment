@@ -8,8 +8,10 @@ app.use(cookieParser());
 
 const onboardingRoutes = require('./routes/onboarding.routes');
 const roleRoutes = require('./routes/role.routes');
+const employeeRoutes = require('./routes/employee.routes');
 
 app.use('/rest/onboardings', onboardingRoutes);
 app.use('/rest/roles', roleRoutes);
+app.use('/rest/employees', employeeRoutes);
 
 module.exports = app;

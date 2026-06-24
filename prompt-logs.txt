@@ -188,3 +188,34 @@ PHASE 5 — Role Assignment & Employee Management
     src/routes/role.routes.js
 
     Wire into app.js under /rest prefix.
+
+
+
+    PROMPT 7: GET /rest/employees — Role-based Visibility
+    Goal: List employees with different visibility per role.
+    
+    Implement GET /rest/employees
+    Allowed callers: RM, APE, CFO (NOT EMP — return 403 for EMP)
+    Apply auth middleware + requireRole('RM','APE','CFO')
+
+    Visibility rules:
+        - RM: return only EMPs who are assigned to them in employee_manager table
+        - APE: return all users with role='EMP' and role='RM'
+        - CFO: return all users in the system
+
+    Success response shape (EXACT — tester checks this):
+    {
+        "status": "success",
+        "data": {
+        "users": [
+            { "userId": "...", "name": "...", "email": "...", "role": "..." }
+        ]
+        }
+    }
+
+    Add to src/controllers/employee.controller.js
+    Add to src/services/employee.service.js
+    Add to src/repositories/employee.repository.js
+    Add to src/routes/employee.routes.js
+
+
