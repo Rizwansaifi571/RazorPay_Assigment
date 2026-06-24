@@ -219,3 +219,30 @@ PHASE 5 — Role Assignment & Employee Management
     Add to src/routes/employee.routes.js
 
 
+    PROMPT 8: POST + DELETE /rest/employees/assign
+    Goal: CFO assigns/unassigns EMP to RM.
+    Implement two endpoints, both CFO-only:
+
+    POST /rest/employees/assign
+    Body: { empUserId, rmUserId }
+    Rules:
+        - empUserId must exist and have role='EMP'
+        If not EMP: 400 { status:'error', message:'Target user is not an EMP' }
+        - rmUserId must exist and have role='RM'
+        If not RM: 400 { status:'error', message:'Target user is not an RM' }
+        - If EMP already has an RM assigned: 409 { status:'error', message:'EMP already has an RM assigned' }
+        - Insert into employee_manager(employee_id, manager_id)
+        - On success: 201 { status:'success', data:{ empUserId, rmUserId } }
+
+    DELETE /rest/employees/assign
+    Body: { empUserId, rmUserId }
+    Rules:
+        - Row must exist in employee_manager
+        If not: 404 { status:'error', message:'Assignment not found' }
+        - Delete the row
+        - On success: 200 { status:'success', data:{ message:'Assignment removed' } }
+
+    Add these to the existing employee controller/service/repository/routes
+
+
+
