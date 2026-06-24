@@ -246,3 +246,31 @@ PHASE 5 — Role Assignment & Employee Management
 
 
 
+PHASE 6 — Reimbursement Core
+    PROMPT 9: POST /rest/reimbursements — Create Request
+        Goal: EMP creates a new reimbursement with PENDING status.
+        Implement POST /rest/reimbursements
+
+        Allowed caller: EMP only
+        Apply auth middleware + requireRole('EMP')
+
+        Body: { title, description, amount }
+        Rules:
+            - title is required; if missing: 400 { status:'error', message:'Title is required' }
+            - amount must be a positive number; if not: 400 { status:'error', message:'Amount must be positive' }
+            - Insert into reimbursements with status='PENDING', employee_id = req.user.userId
+            - On success: 201 {
+                status: 'success',
+                data: { reimbursementId, title, description, amount, status: 'PENDING' }
+            }
+
+        Add to:
+            src/controllers/reimbursement.controller.js
+            src/services/reimbursement.service.js
+            src/repositories/reimbursement.repository.js
+            src/routes/reimbursement.routes.js
+
+        Wire into app.js under /rest.
+
+
+
