@@ -456,4 +456,34 @@ PHASE 10 — Final Cleanup & Submission Prep
 
         Do NOT modify prompt-logs.txt — that file is maintained manually.
 
+    PROMPT 15: Final Test Run
+        Goal: One complete end-to-end test walkthrough before submitting.
+
+        I want to do one final test of the entire API flow. Help me verify each step
+        by giving me the exact curl commands (or REST client calls) for this scenario:
+
+        Step 1: Login as CFO (cfo@org.com / CFO#ORG@April2026)
+        Step 2: Register three users:
+        - alice@org.com as EMP
+        - bob@org.com as RM
+        - carol@org.com as APE
+        Step 3: CFO assigns roles: bob -> RM, carol -> APE
+        Step 4: CFO assigns alice (EMP) to bob (RM)
+        Step 5: Login as alice, create a reimbursement (title, description, amount)
+        Step 6: Login as bob (RM), GET /rest/reimbursements -> should see alice's request
+        Step 7: Bob approves it
+        Step 8: Login as carol (APE), GET /rest/reimbursements -> should see RM-approved request
+        Step 9: Carol approves it
+        Step 10: Login as CFO, GET /rest/reimbursements -> should see APE-approved request
+        Step 11: CFO approves it
+        Step 12: Login as alice, GET /rest/reimbursements -> status should be APPROVED
+
+        Also verify these denial scenarios:
+        - alice trying GET /rest/employees -> 403
+        - alice trying to PATCH a reimbursement -> 403
+        - carol trying to approve before RM does -> 422
+        - Registering with non @org.com email -> 400
+
+
+
 
