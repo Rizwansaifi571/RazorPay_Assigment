@@ -6,6 +6,8 @@ const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
-// Skeleton for future routes
+const onboardingRoutes = require('./routes/onboarding.routes');
+
+app.use('/rest/onboardings', onboardingRoutes);
 
 module.exports = app;

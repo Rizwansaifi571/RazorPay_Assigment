@@ -127,3 +127,38 @@ PHASE 4 — Authentication
 
     Install: jsonwebtoken, cookie-parser (already in app if added earlier)
 
+
+PROMPT 5: Onboarding Routes: Register, Login, Logout
+    Goal: Implement the three public auth endpoints exactly as specified.
+
+    Implement the three onboarding endpoints. All under /rest/onboardings.
+    POST /rest/onboardings/register
+    Body: { name, email, password }
+    Rules:
+        - Email MUST end with @org.com. If not: 400 { status:'error', message:'Invalid email domain' }
+        - If email already exists: 409 { status:'error', message:'Email already registered' }
+        - Hash password with bcrypt (saltRounds=10)
+        - Insert user with role='EMP'
+        - On success: 201 { status:'success', data:{ userId, name, email, role } }
+
+    POST /rest/onboardings/login
+    Body: { email, password }
+    Rules:
+        - Email MUST end with @org.com. If not: 400
+        - If user not found: 401 { status:'error', message:'Invalid credentials' }
+        - If password mismatch: 401 { status:'error', message:'Invalid credentials' }
+        - On success: set httpOnly cookie 'auth_token' with JWT
+        Return: 200 { status:'success', data:{ userId, name, email, role } }
+
+    POST /rest/onboardings/logout
+    No body needed
+    Clear the 'auth_token' cookie
+    Return: 200 { status:'success', data:{ message:'Logged out' } }
+
+    Folder structure:
+    src/controllers/onboarding.controller.js
+    src/services/auth.service.js
+    src/repositories/user.repository.js
+    src/routes/onboarding.routes.js
+
+    Wire routes into app.js under /rest prefix.
